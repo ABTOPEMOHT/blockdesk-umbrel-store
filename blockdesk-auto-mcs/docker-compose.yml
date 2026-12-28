@@ -19,3 +19,4 @@ services:
       - "${APP_DATA_DIR}/data:/root/.auto-mcs"
     ports:
       - "25580:25565/tcp"
+      - "${APP_BLOCKDESK_AUTO_MCS_LAN_IP:-127.0.0.1}:7001:7001/tcp"

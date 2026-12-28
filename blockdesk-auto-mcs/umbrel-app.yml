@@ -4,7 +4,7 @@ name: auto-mcs
 tagline: Управление серверами Minecraft в браузере
 icon: https://raw.githubusercontent.com/macarooni-man/auto-mcs/v2.4.1/docker/assets/favicon.png
 category: media
-version: "2.4.1"
+version: "2.4.1-patch.1"
 port: 18081
 description: >-
   Создавайте серверы Minecraft и управляйте ими из веб-терминала auto-mcs.
@@ -14,14 +14,17 @@ description: >-
   Откройте приложение на главном экране Umbrel. Для входа в веб-терминал используйте имя operator и пароль, который покажет Umbrel в настройках приложения.
 
 
-  Для Minecraft Java укажите в auto-mcs внутренний порт 25565. Игроки подключаются к адресу Umbrel на порту 25580. Telepath не опубликован. Данные не связаны с Crafty.
+  Для Minecraft Java укажите в auto-mcs внутренний порт 25565. Игроки подключаются к адресу Umbrel на порту 25580. Данные не связаны с Crafty.
+
+
+  Для Telepath введите telepath pair в главном меню auto-mcs на Umbrel. На доверенном ПК выберите Pair a Server и укажите локальный IPv4-адрес Umbrel с портом 7001. Не перенаправляйте этот порт на роутере.
 developer: Kaleb Efflandt
 website: https://www.auto-mcs.com/
 repo: https://github.com/macarooni-man/auto-mcs
 support: https://github.com/macarooni-man/auto-mcs/issues
 submission: https://github.com/macarooni-man/auto-mcs
 gallery: []
-releaseNotes: Исправления безопасности и стабильности в auto-mcs 2.4.1.
+releaseNotes: Добавлен доступ к Telepath по TCP 7001 на локальном IPv4-адресе Ethernet или Wi-Fi. Версия auto-mcs остаётся 2.4.1. Сопряжение открывает управление всеми серверами.
 dependencies: []
 permissions: []
 path: ""
