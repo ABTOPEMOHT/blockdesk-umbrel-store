@@ -1,0 +1,31 @@
+manifestVersion: 2.0
+id: blockdesk-auto-mcs
+name: auto-mcs
+tagline: Управление серверами Minecraft в браузере
+icon: https://raw.githubusercontent.com/macarooni-man/auto-mcs/v2.4.1/docker/assets/favicon.png
+category: media
+version: "2.4.1"
+port: 18081
+description: >-
+  Создавайте серверы Minecraft и управляйте ими из веб-терминала auto-mcs.
+  Это серверная версия без настольного графического интерфейса.
+
+
+  Откройте приложение на главном экране Umbrel. Для входа в веб-терминал используйте имя operator и пароль, который покажет Umbrel в настройках приложения.
+
+
+  Для Minecraft Java укажите в auto-mcs внутренний порт 25565. Игроки подключаются к адресу Umbrel на порту 25580. Telepath не опубликован. Данные не связаны с Crafty.
+developer: Kaleb Efflandt
+website: https://www.auto-mcs.com/
+repo: https://github.com/macarooni-man/auto-mcs
+support: https://github.com/macarooni-man/auto-mcs/issues
+submission: https://github.com/macarooni-man/auto-mcs
+gallery: []
+releaseNotes: Исправления безопасности и стабильности в auto-mcs 2.4.1.
+dependencies: []
+permissions: []
+path: ""
+defaultUsername: operator
+deterministicPassword: true
+storage:
+  dataRoot: data
