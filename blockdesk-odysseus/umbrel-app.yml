@@ -1,0 +1,31 @@
+manifestVersion: 2.0
+id: blockdesk-odysseus
+name: Odysseus
+tagline: Локальный ИИ-агент с моделью Ajax 9B
+icon: https://raw.githubusercontent.com/odysseus-dev/odysseus/d1aafbbe09cedb3241e85705237585c576dd2fce/static/icons/icon-512.png
+category: ai
+version: "1.0.9"
+port: 17011
+description: >-
+  Общайтесь с Ajax, ищите информацию в интернете и работайте с документами в Odysseus. Модель работает на процессоре вашего сервера. Для поиска приложение отправляет запросы в интернет через SearXNG.
+
+
+  При первом запуске приложение скачает около 7 ГБ с Hugging Face и проверит файлы Ajax 9B Q4_K_M, адаптера и модуля изображений. Рекомендуем 16 ГБ оперативной памяти и минимум 15 ГБ свободного места. На старых процессорах ответы могут занимать несколько минут.
+
+
+  Войдите как admin с паролем из настроек приложения в Umbrel. В новом чате выберите Ajax-9B и режим Agent. Если интерфейс открылся раньше, чем загрузилась модель, дождитесь сообщения «Ajax ready» в журнале приложения. Повторно скачивать модель в Cookbook не нужно.
+developer: Odysseus
+website: https://data.pewdiepie.com/
+repo: https://github.com/odysseus-dev/odysseus
+support: https://github.com/ABTOPEMOHT/blockdesk-umbrel-store/issues
+submission: https://github.com/ABTOPEMOHT/blockdesk-umbrel-store
+gallery: []
+releaseNotes: >-
+  Odysseus 1.0.9 с локальным запуском Ajax через llama.cpp, поиском SearXNG и хранилищем ChromaDB.
+dependencies: []
+permissions: []
+path: ""
+defaultUsername: admin
+deterministicPassword: true
+storage:
+  dataRoot: data

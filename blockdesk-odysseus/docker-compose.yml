@@ -1,0 +1,90 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: blockdesk-odysseus_web_1
+      APP_PORT: 7000
+
+  web:
+    image: ghcr.io/odysseus-dev/odysseus:1.0.9@sha256:531ac87f5e76ccae361ab67b514be24f2e42b510b1519e576973ce26a51f059c
+    restart: on-failure
+    networks: [default, backend]
+    depends_on: [ajax, chromadb, searxng]
+    command: ["python", "-I", "/opt/blockdesk/start.py"]
+    environment:
+      ODYSSEUS_COMPOSE_SPLIT_STORAGE: "1"
+      ODYSSEUS_BROWSER_MCP_CACHE: /app/.local/playwright-mcp-cache
+      ODYSSEUS_ADMIN_USER: admin
+      ODYSSEUS_ADMIN_PASSWORD: "${APP_PASSWORD}"
+      AUTH_ENABLED: "true"
+      LOCALHOST_BYPASS: "false"
+      APP_BIND: "0.0.0.0"
+      CHROMADB_HOST: chromadb
+      CHROMADB_PORT: "8000"
+      SEARXNG_INSTANCE: http://searxng:8080
+      LLM_HOST: ajax
+      LLM_HOSTS: ajax
+      ODYSSEUS_FIRST_TOKEN_TIMEOUT: "600"
+      PUID: "1000"
+      PGID: "1000"
+    volumes:
+      - "${APP_DATA_DIR}/start.py:/opt/blockdesk/start.py:ro"
+      - "${APP_DATA_DIR}/data/odysseus:/app/data"
+      - "${APP_DATA_DIR}/data/logs:/app/logs"
+      - "${APP_DATA_DIR}/data/ssh:/app/.ssh"
+      - "${APP_DATA_DIR}/data/huggingface:/app/.cache/huggingface"
+      - "${APP_DATA_DIR}/data/local:/app/.local"
+
+  ajax:
+    image: ghcr.io/ggml-org/llama.cpp:server@sha256:32ba20005892c83df1b9f609a27b5ccf58aa45e2f7539694a95c7dc971548461
+    restart: on-failure
+    networks: [backend]
+    user: "1000:1000"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    entrypoint: ["/bin/sh", "/opt/blockdesk/ajax.sh"]
+    stop_grace_period: 30s
+    volumes:
+      - "${APP_DATA_DIR}/ajax.sh:/opt/blockdesk/ajax.sh:ro"
+      - "${APP_DATA_DIR}/data/models:/models"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/health"]
+      interval: 30s
+      timeout: 10s
+      start_period: 1h
+      retries: 5
+
+  chromadb:
+    image: chromadb/chroma:1.5.9@sha256:1e0b73a187a28757c572acba508c46f48c9e8b0acaf5c20e6d95cdedce1acdf6
+    restart: on-failure
+    networks: [backend]
+    environment:
+      ANONYMIZED_TELEMETRY: "FALSE"
+    volumes:
+      - "${APP_DATA_DIR}/data/chroma:/data"
+
+  searxng:
+    image: searxng/searxng:2026.10.24-ef0ec03da@sha256:7c7cbe509429e82755104b2a95f52085a98633c95d53f44e4e905fa3a59f08c8
+    restart: on-failure
+    networks: [backend]
+    user: "977:977"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      FORCE_OWNERSHIP: "false"
+    tmpfs:
+      - /etc/searxng:uid=977,gid=977,mode=0700
+      - /var/cache/searxng:uid=977,gid=977,mode=0700
+    entrypoint:
+      - /usr/local/searxng/.venv/bin/python
+      - -I
+      - -c
+      - |
+        import json, os, secrets
+        from pathlib import Path
+        settings = {"use_default_settings": True, "server": {"secret_key": secrets.token_hex(32)}, "search": {"formats": ["html", "json"]}}
+        Path("/etc/searxng/settings.yml").write_text(json.dumps(settings))
+        script = "/usr/local/searxng/entrypoint.sh"
+        os.execv(script, [script])
+
+networks:
+  backend: {}
