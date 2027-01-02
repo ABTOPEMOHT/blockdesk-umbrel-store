@@ -1,6 +1,11 @@
 #!/bin/sh
 set -eu
 cd /models
+if [ ! -w . ]; then
+    echo 'Cannot write to /models. Check model directory ownership.' >&2
+    sleep 60
+    exit 1
+fi
 base=https://huggingface.co/pewdsiepie/Ajax-9B-GGUF/resolve/9b5d7f1e836ebf8c3d1061264aedfb482ced73ed
 
 fetch_model() {

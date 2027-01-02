@@ -4,7 +4,7 @@ name: Odysseus
 tagline: Локальный ИИ-агент с моделью Ajax 9B
 icon: https://raw.githubusercontent.com/odysseus-dev/odysseus/d1aafbbe09cedb3241e85705237585c576dd2fce/static/icons/icon-512.png
 category: ai
-version: "1.0.9"
+version: "1.0.9-patch.1"
 port: 17011
 description: >-
   Общайтесь с Ajax, ищите информацию в интернете и работайте с документами в Odysseus. Модель работает на процессоре вашего сервера. Для поиска приложение отправляет запросы в интернет через SearXNG.
@@ -21,7 +21,7 @@ support: https://github.com/ABTOPEMOHT/blockdesk-umbrel-store/issues
 submission: https://github.com/ABTOPEMOHT/blockdesk-umbrel-store
 gallery: []
 releaseNotes: >-
-  Odysseus 1.0.9 с локальным запуском Ajax через llama.cpp, поиском SearXNG и хранилищем ChromaDB.
+  Исправлена запись в каталог моделей при первой загрузке Ajax. Сервер модели по-прежнему работает без прав администратора.
 dependencies: []
 permissions: []
 path: ""

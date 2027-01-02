@@ -34,10 +34,29 @@ services:
       - "${APP_DATA_DIR}/data/huggingface:/app/.cache/huggingface"
       - "${APP_DATA_DIR}/data/local:/app/.local"
 
+  modeldir:
+    # Umbrel can create a new bind directory as root. Change only that
+    # directory's owner, without traversing any existing model files.
+    image: ghcr.io/ggml-org/llama.cpp:server@sha256:32ba20005892c83df1b9f609a27b5ccf58aa45e2f7539694a95c7dc971548461
+    network_mode: none
+    user: "0:0"
+    cap_drop: [ALL]
+    cap_add: [CHOWN]
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    entrypoint: ["/usr/bin/chown", "1000:1000", "/models"]
+    healthcheck:
+      disable: true
+    volumes:
+      - "${APP_DATA_DIR}/data/models:/models"
+
   ajax:
     image: ghcr.io/ggml-org/llama.cpp:server@sha256:32ba20005892c83df1b9f609a27b5ccf58aa45e2f7539694a95c7dc971548461
     restart: on-failure
     networks: [backend]
+    depends_on:
+      modeldir:
+        condition: service_completed_successfully
     user: "1000:1000"
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
