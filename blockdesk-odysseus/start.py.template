@@ -3,6 +3,11 @@ import json
 import os
 from pathlib import Path
 import sys
+import threading
+import time
+from urllib.request import build_opener, ProxyHandler
+
+import uvicorn
 
 sys.path.insert(0, "/app")
 from core.database import ModelEndpoint, SessionLocal
@@ -25,4 +30,24 @@ if not marker.exists():
     marker.touch()
 
 os.environ.pop("ODYSSEUS_ADMIN_PASSWORD", None)
-os.execv(sys.executable, [sys.executable, "-m", "uvicorn", "app:app", "--host", "0.0.0.0", "--port", "7000", "--no-access-log"])
+
+
+# Check the same internal route the UI uses, without delaying first-run setup
+# or generating a completion. Downloads may still be in progress.
+def check_ajax():
+    http = build_opener(ProxyHandler({}))
+    for _ in range(120):
+        try:
+            with http.open(url + "/models", timeout=4) as response:
+                models = json.load(response)["data"]
+            if any(item.get("id") == model for item in models):
+                print("Odysseus connected to Ajax-9B via /v1/models", flush=True)
+                return
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            pass
+        time.sleep(5)
+    print("Ajax not yet visible to Odysseus; check the model logs", flush=True)
+
+
+threading.Thread(target=check_ajax, daemon=True).start()
+uvicorn.run("app:app", host="0.0.0.0", port=7000, access_log=False)
