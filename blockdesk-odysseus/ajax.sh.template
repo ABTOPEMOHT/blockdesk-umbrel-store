@@ -36,12 +36,27 @@ fetch_model mmproj-ajax-f16.gguf c8cdf77cfff9640da21570a7cd9a520eba6385d38f4fd82
 
 cd /app
 export LD_LIBRARY_PATH=/app
-echo 'Starting Ajax with 8 CPU threads for generation and prompt processing'
+# Umbrel renders this template on the host. Keep the shell's :- expansions
+# intact so settings are read inside the ajax container, not at render time.
+case "${AJAX_CONTEXT:-}" in
+    4096|8192|16384|24576|32768|49152|65536) ;;
+    *) AJAX_CONTEXT=32768 ;;
+esac
+case "${AJAX_THREADS:-}" in
+    1|2|3|4|5|6|7|8) ;;
+    *) AJAX_THREADS=8 ;;
+esac
+case "${AJAX_BATCH_SIZE:-}" in
+    128|256|512) ;;
+    *) AJAX_BATCH_SIZE=256 ;;
+esac
+set -- "${AJAX_CONTEXT:-32768}" "${AJAX_THREADS:-8}" "${AJAX_BATCH_SIZE:-256}"
+echo "Starting Ajax: context=$1 threads=$2 batch=$3"
 (
     until curl -fs --max-time 4 http://127.0.0.1:8080/health >/dev/null; do sleep 5; done
     echo 'Ajax ready'
 ) &
 
 exec /app/llama-server -m /models/ajax-base-Q4_K_M.gguf --lora /models/ajax-adapter-f32.gguf \
-    --mmproj /models/mmproj-ajax-f16.gguf --alias Ajax-9B --jinja -ngl 0 -t 8 -tb 8 \
-    -c 16384 -np 1 -b 256 -ub 128 --temp 1 --top-p 0.95 --host 0.0.0.0 --port 8080
+    --mmproj /models/mmproj-ajax-f16.gguf --alias Ajax-9B --jinja -ngl 0 -t "$2" -tb "$2" \
+    -c "$1" -np 1 -b "$3" -ub 128 --temp 1 --top-p 0.95 --host 0.0.0.0 --port 8080

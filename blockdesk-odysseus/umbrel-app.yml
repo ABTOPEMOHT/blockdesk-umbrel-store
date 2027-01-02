@@ -4,7 +4,7 @@ name: Odysseus
 tagline: Локальный ИИ-агент с моделью Ajax 9B
 icon: https://raw.githubusercontent.com/odysseus-dev/odysseus/d1aafbbe09cedb3241e85705237585c576dd2fce/static/icons/icon-512.png
 category: ai
-version: "1.0.9-patch.4"
+version: "1.0.9-patch.5"
 port: 17011
 description: >-
   Общайтесь с Ajax, ищите информацию в интернете и работайте с документами в Odysseus. Модель работает на процессоре вашего сервера. Для поиска приложение отправляет запросы в интернет через SearXNG.
@@ -21,7 +21,7 @@ support: https://github.com/ABTOPEMOHT/blockdesk-umbrel-store/issues
 submission: https://github.com/ABTOPEMOHT/blockdesk-umbrel-store
 gallery: []
 releaseNotes: >-
-  Исправлен запуск Ajax после обновления: скрипты обновляются вместе с приложением, а llama.cpp находит свои библиотеки. Odysseus проверяет доступность Ajax-9B без отправки сообщений. Сохранены 8 потоков и проверка уже скачанных файлов.
+  Контекст Ajax по умолчанию увеличен до 32 768 токенов. Чтобы менять контекст, число потоков и размер пакета, откройте настройки плитки Odysseus в Umbrel → Расширенные → Переменные окружения. После сохранения приложение перезапустится. В самом Odysseus оставьте поле Context window пустым для автоопределения.
 dependencies: []
 permissions: []
 path: ""
@@ -29,3 +29,19 @@ defaultUsername: admin
 deterministicPassword: true
 storage:
   dataRoot: data
+environment:
+  - name: AJAX_CONTEXT
+    services: [ajax]
+    default: "32768"
+    options: ["4096", "8192", "16384", "24576", "32768", "49152", "65536"]
+    note: "Контекст в токенах. Для Agent начните с 32768. Большие значения требуют больше памяти. В Odysseus оставьте Context window пустым."
+  - name: AJAX_THREADS
+    services: [ajax]
+    default: "8"
+    options: ["1", "2", "3", "4", "5", "6", "7", "8"]
+    note: "Потоки процессора для обработки запроса и генерации ответа. Если другие приложения замедляются, уменьшите до 4."
+  - name: AJAX_BATCH_SIZE
+    services: [ajax]
+    default: "256"
+    options: ["128", "256", "512"]
+    note: "Размер пакета при чтении запроса, в токенах. Начните с 256. При нехватке памяти попробуйте 128. Это не лимит длины ответа."
