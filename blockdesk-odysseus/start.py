@@ -25,4 +25,4 @@ if not marker.exists():
     marker.touch()
 
 os.environ.pop("ODYSSEUS_ADMIN_PASSWORD", None)
-os.execv(sys.executable, [sys.executable, "-m", "uvicorn", "app:app", "--host", "0.0.0.0", "--port", "7000"])
+os.execv(sys.executable, [sys.executable, "-m", "uvicorn", "app:app", "--host", "0.0.0.0", "--port", "7000", "--no-access-log"])
