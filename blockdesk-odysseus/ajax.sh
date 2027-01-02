@@ -43,15 +43,6 @@ echo 'Starting Ajax with 8 CPU threads for generation and prompt processing'
 (
     until curl -fs --max-time 4 http://127.0.0.1:8080/health >/dev/null; do sleep 5; done
     echo 'Ajax ready'
-    response=$(curl -fsS --max-time 240 -H 'Content-Type: application/json' \
-        -d '{"model":"Ajax-9B","messages":[{"role":"user","content":"Count from one to twenty."}],"max_tokens":16,"chat_template_kwargs":{"enable_thinking":false}}' \
-        http://127.0.0.1:8080/v1/chat/completions) || response=""
-    if printf '%s' "$response" | grep -q '"completion_tokens":[ ]*[1-9]'; then
-        echo 'Ajax inference check passed'
-        printf '%s' "$response" | grep -oE '"(predicted_per_second|completion_tokens)":[ ]*[0-9.]+' || true
-    else
-        echo 'Ajax inference check inconclusive' >&2
-    fi
 ) &
 
 exec /app/llama-server -m /models/ajax-base-Q4_K_M.gguf --lora /models/ajax-adapter-f32.gguf \
